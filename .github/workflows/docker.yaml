@@ -1,6 +1,6 @@
 # Build the Docker image on pull requests that change what goes into it
 ---
-name: image
+name: docker
 
 "on":
   pull_request:
@@ -12,11 +12,11 @@ name: image
       - pyproject.toml
       - README.md
       - "src/**"
-      - .github/workflows/image.yaml
+      - .github/workflows/docker.yaml
 
 jobs:
-  image:
-    name: image
+  docker:
+    name: docker
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

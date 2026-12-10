@@ -14,23 +14,7 @@ concurrency:
 
 jobs:
   smoke:
-    name: smoke
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - uses: actions/checkout@v7.0.1
-
-      - name: Setup uv w/ python-3.14
-        uses: astral-sh/setup-uv@v10.4.0
-        with:
-          python-version: "3.14"
-
-      - name: Run just smoke
-        run: uvx --from rust-just==1.59.0 just smoke
-
-  compat:
-    name: compat (${{ matrix.python-version }})
+    name: smoke (${{ matrix.python-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -40,6 +24,7 @@ jobs:
         python-version:
           - "3.12"
           - "3.13"
+          - "3.14"
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -52,5 +37,5 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-extras --locked
 
-      - name: Run unit tests
-        run: uv run pytest tests --vcr-record=none
+      - name: Run just smoke
+        run: uvx --from rust-just==1.59.0 just smoke
