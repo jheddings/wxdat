@@ -10,6 +10,8 @@ name: image
       - .dockerignore
       - uv.lock
       - pyproject.toml
+      - README.md
+      - "src/**"
       - .github/workflows/image.yaml
 
 jobs:
