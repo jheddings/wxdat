@@ -7,20 +7,30 @@
 #
 #   MISE_OVERRIDE_CONFIG_FILENAMES=.boiler/station.toml mise lock
 
-# The justfile's check and test recipes first run `setup`, which installs
-# git hooks. On a Station a line is a worktree of a shared clone, so the hooks
-# would land on every line. The tasks below are those recipes' own commands.
+# The justfile's check and test recipes first run its `setup` recipe, which
+# installs git hooks. On a Station a line is a worktree of a shared clone, so
+# the hooks would land on every line. The tasks below call uv directly, and
+# `smoke` runs the justfile's `smoke` recipe, which installs no hooks.
 
 [tools]
 python = "3.14"
 uv = "0.13.9"
 # pyright runs on Node.
 node = "22"
+# The smoke task runs a justfile recipe.
+just = "1.59.0"
 
-# A task tagged "check" is one the factory runs itself on every change and
-# holds the work to. This repository's CI already runs these on every pull
-# request, so none is tagged: each is a command, which a hand runs when it
-# chooses, and a Fitter may show a fault with any of them.
+# No task is tagged. A Proof runs the tasks tagged "proof", and this
+# repository's CI runs the whole suite in well under a minute, so it has none.
+# Each task is a command, which a hand runs when it chooses.
+
+[tasks.setup]
+description = "Install the project and its dev tools into .venv"
+run = "uv sync --all-extras --locked"
+
+[tasks.smoke]
+description = "The same quick run CI does: format, lint, types, and the tests; iterate with this"
+run = "just smoke"
 
 [tasks.format]
 description = "ruff format, changing nothing"
