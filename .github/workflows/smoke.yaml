@@ -1,0 +1,56 @@
+# Quick checks on every push and pull request; the suite runs in under a minute
+---
+name: smoke
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup uv w/ python-3.14
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.14"
+
+      - name: Run just smoke
+        run: uvx --from rust-just==1.59.0 just smoke
+
+  compat:
+    name: compat (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version:
+          - "3.12"
+          - "3.13"
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup uv w/ python-${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --all-extras --locked
+
+      - name: Run unit tests
+        run: uv run pytest tests --vcr-record=none
