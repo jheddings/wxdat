@@ -32,12 +32,23 @@ check: setup
   uv run ruff check "{{srcdir}}" "{{basedir}}/tests"
   uv run pyright "{{srcdir}}" "{{basedir}}/tests"
 
-# run unit tests
+# run unit tests, replaying recorded HTTP only (never the live APIs)
 test: setup
-  uv run coverage run "--source={{srcdir}}" -m pytest "{{basedir}}/tests" --vcr-record=once
+  uv run coverage run "--source={{srcdir}}" -m pytest "{{basedir}}/tests" --vcr-record=none
+
+# record missing cassettes from the live APIs (needs keys in local.env)
+record: setup
+  uv run pytest "{{basedir}}/tests" --vcr-record=once
 
 # full static checks and unit tests
 preflight: check test
+
+# quick check for CI and the Boiler: static checks and tests, no git hooks, no network
+smoke: venv
+  uv run ruff format --check "{{srcdir}}" "{{basedir}}/tests"
+  uv run ruff check "{{srcdir}}" "{{basedir}}/tests"
+  uv run pyright "{{srcdir}}" "{{basedir}}/tests"
+  uv run pytest "{{basedir}}/tests" --vcr-record=none
 
 # run wxdat from source
 run *args: setup
