@@ -5,7 +5,9 @@
 #
 # After changing [tools], refresh the lock and commit it beside this file:
 #
-#   MISE_OVERRIDE_CONFIG_FILENAMES=.boiler/station.toml mise lock
+#   cd .boiler && mise lock
+#
+# .miserc.toml, beside this file, is what lets mise find it from here.
 
 # The justfile's check and test recipes first run its `setup` recipe, which
 # installs git hooks. On a Station a line is a worktree of a shared clone, so

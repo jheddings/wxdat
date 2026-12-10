@@ -1,0 +1,5 @@
+# Lets mise find station.toml when it runs from this directory, as Renovate
+# does when it refreshes mise.lock after bumping a tool. Without it, mise finds
+# no config here, so a bump lands with a stale lock. Runs from the repository
+# root are unaffected.
+override_config_filenames = ["station.toml"]
