@@ -14,28 +14,21 @@ def vcr_config():
     }
 
 
+# The station replays its cassette with no network and no key: the key is filtered out of the
+# recorded request, so any value matches.  A key from the environment is used only when
+# re-recording (`just record`).
+RECORDED_DEVICE_ID = "98:CD:AC:22:F4:07"
+
+
 @pytest.fixture(scope="function")
 def station():
-    """Return a configured Ambient Weather station."""
-
-    app_key = os.getenv("AMBIENT_WX_APP_KEY", None)
-    user_key = os.getenv("AMBIENT_WX_USER_KEY", None)
-    device_id = os.getenv("AMBIENT_WX_DEVICE_ID", None)
-
-    if app_key is None:
-        pytest.skip("missing AMBIENT_WX_APP_KEY")
-
-    if user_key is None:
-        pytest.skip("missing AMBIENT_WX_USER_KEY")
-
-    if device_id is None:
-        pytest.skip("missing AMBIENT_WX_DEVICE_ID")
+    """Return the Ambient Weather station recorded in the cassette."""
 
     yield ambientwx.Station(
         "Ambient Weather Test Station",
-        app_key=app_key,
-        user_key=user_key,
-        device_id=device_id,
+        app_key=os.getenv("AMBIENT_WX_APP_KEY", "recorded"),
+        user_key=os.getenv("AMBIENT_WX_USER_KEY", "recorded"),
+        device_id=RECORDED_DEVICE_ID,
     )
 
 
