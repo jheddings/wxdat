@@ -14,7 +14,7 @@
 
 [tools]
 python = "3.14"
-uv = "0.13.9"
+uv = "0.13.14"
 # pyright runs on Node.
 node = "22"
 # The smoke task runs a justfile recipe.
