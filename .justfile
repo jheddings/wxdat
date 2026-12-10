@@ -43,11 +43,9 @@ record: setup
 # full static checks and unit tests
 preflight: check test
 
-# quick check for CI and the Boiler: static checks and tests, no git hooks, no network
+# quick check for CI and the Boiler: every pre-commit hook, then the tests; no git hooks, no network
 smoke: venv
-  uv run ruff format --check "{{srcdir}}" "{{basedir}}/tests"
-  uv run ruff check "{{srcdir}}" "{{basedir}}/tests"
-  uv run pyright "{{srcdir}}" "{{basedir}}/tests"
+  uv run pre-commit run --all-files --show-diff-on-failure
   uv run pytest "{{basedir}}/tests" --vcr-record=none
 
 # run wxdat from source
