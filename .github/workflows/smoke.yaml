@@ -1,20 +1,24 @@
+# Quick checks on every push and pull request; the suite runs in under a minute
 ---
-name: Unit Tests
+name: smoke
 
 "on":
-
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
-jobs:
-  unit_test:
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
+  smoke:
+    name: smoke (${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     strategy:
-      max-parallel: 3
       fail-fast: false
       matrix:
         python-version:
@@ -30,8 +34,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install build dependencies
-        run: uv sync --all-extras
+      - name: Install dependencies
+        run: uv sync --all-extras --locked
 
-      - name: Run unit tests
-        run: uv run pytest -m "not network" tests/
+      - name: Run just smoke
+        run: uvx --from rust-just==1.59.0 just smoke

@@ -1,0 +1,39 @@
+# Build the Docker image on pull requests that change what goes into it
+---
+name: docker
+
+"on":
+  pull_request:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - uv.lock
+      - pyproject.toml
+      - README.md
+      - "src/**"
+      - .github/workflows/docker.yaml
+
+jobs:
+  docker:
+    name: docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Build the image (amd64, no push)
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: wxdat:pr
+
+      - name: Run the image
+        run: docker run --rm wxdat:pr --help

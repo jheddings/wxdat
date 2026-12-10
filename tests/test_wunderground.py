@@ -14,20 +14,20 @@ def vcr_config():
     }
 
 
+# The station replays its cassette with no network and no key: the key is filtered out of the
+# recorded request, so any value matches.  A key from the environment is used only when
+# re-recording (`just record`).
+RECORDED_STATION_ID = "KCODENVE549"
+
+
 @pytest.fixture(scope="function")
 def station():
-    """Return a configured Weather Underground station."""
-
-    api_key = os.getenv("WUNDERGROUND_API_KEY", None)
-    station_id = os.getenv("WUNDERGROUND_STATION", "KCODENVE549")
-
-    if api_key is None:
-        pytest.skip("missing WUNDERGROUND_API_KEY")
+    """Return the Weather Underground station recorded in the cassette."""
 
     yield wunderground.Station(
         "Weather Underground Test Station",
-        api_key=api_key,
-        station_id=station_id,
+        api_key=os.getenv("WUNDERGROUND_API_KEY", "recorded"),
+        station_id=RECORDED_STATION_ID,
     )
 
 

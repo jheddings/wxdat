@@ -14,18 +14,18 @@ def vcr_config():
     }
 
 
+# The station replays its cassette with no network and no key: the key is filtered out of the
+# recorded request, so any value matches.  A key from the environment is used only when
+# re-recording (`just record`).
+
+
 @pytest.fixture(scope="function")
 def station():
-    """Return a configured Ambient Weather station."""
-
-    api_key = os.getenv("OPENWEATHER_API_KEY", None)
-
-    if api_key is None:
-        pytest.skip("missing OPENWEATHER_API_KEY")
+    """Return the OpenWeatherMap station recorded in the cassette."""
 
     yield openweather.Station(
         "OpenWeatherMap Test Station",
-        api_key=api_key,
+        api_key=os.getenv("OPENWEATHER_API_KEY", "recorded"),
         latitude=39.73465,
         longitude=-104.98672,
     )
