@@ -49,6 +49,36 @@ All stations have the following configuration values:
 * name - must be unique
 * type - the supported station type
 
+### Environment Variables ###
+
+String values in the configuration file can reference environment variables using the
+`${NAME}` syntax.  References are substituted when the configuration is loaded:
+
+```yaml
+database: "postgresql://${WXDAT_DB_USER}:${WXDAT_DB_PASSWORD}@postgres.data/wxdat"
+
+stations:
+  - name: home
+    provider: AmbientWeather
+    app_key: "${AMBIENT_APP_KEY}"
+    user_key: "${AMBIENT_USER_KEY}"
+    device_id: "AA:BB:CC:DD:EE:FF"
+```
+
+* `NAME` must start with a letter or underscore, followed by letters, digits or underscores.
+* Only values are expanded, never keys.
+* If a referenced variable is not set, startup fails with an error naming the variable
+  and the location in the file.  A variable that is set but empty is replaced with an
+  empty string.
+* In a value that contains `${`, `$$` produces a literal `$`; for example, `$${NAME}`
+  produces the text `${NAME}`.  Values that do not contain `${` are used exactly as
+  written.
+* `WXDAT_DATABASE_URL` still overrides `database` entirely.  When it is set, the
+  `database` value in the file is not expanded, so it may reference unset variables.
+* Substituted values are inserted as-is.  A password with URL-reserved characters
+  (such as `@`, `/` or `:`) must be URL-encoded in the environment variable, or the
+  whole URL supplied through `WXDAT_DATABASE_URL`.
+
 ## Supported Stations ##
 
 Eventually, I'd like to add local stations, not just online sources.  Please see
