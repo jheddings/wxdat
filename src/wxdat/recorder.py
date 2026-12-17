@@ -62,7 +62,12 @@ class DataRecorder:
         while not self.thread_ctl.is_set():
             self.loop_last_exec = datetime.now()
 
-            self.record_current_conditions()
+            try:
+                self.record_current_conditions()
+
+            except Exception:
+                # a failed reading must not end the thread; try again at the next interval
+                self._record_error()
 
             # figure out when to run the next step
             elapsed = (datetime.now() - self.loop_last_exec).total_seconds()
@@ -85,6 +90,19 @@ class DataRecorder:
                 self.logger.debug("received exit signal; run_loop exiting")
 
         self.logger.debug("END -- %s :: run_loop", self.station.name)
+
+    def _record_error(self) -> None:
+        """Log and count a failed reading; never raises."""
+
+        try:
+            self.station.metrics.errors.inc()
+        except Exception:
+            pass
+
+        try:
+            self.logger.exception("error recording conditions for %s", self.station.name)
+        except Exception:
+            pass  # best effort only: the handler must not be able to end the thread
 
     def record_current_conditions(self):
         """Record the current conditions from the internal station."""
