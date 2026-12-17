@@ -22,9 +22,10 @@ node = "22"
 # The smoke task runs a justfile recipe.
 just = "1.59.0"
 
-# No task is tagged. A Proof runs the tasks tagged "proof", and this
-# repository's CI runs the whole suite in well under a minute, so it has none.
-# Each task is a command, which a hand runs when it chooses.
+# The smoke task is tagged "proof": a Proof runs it at each head of a pull
+# request that carries boiler:proof. Pull requests are on Forgejo, where no CI
+# runs, so the Proof is their only check. Every task is also a command a hand
+# may run when it chooses.
 
 [tasks.setup]
 description = "Install the project and its dev tools into .venv"
@@ -33,6 +34,7 @@ run = "uv sync --all-extras --locked"
 [tasks.smoke]
 description = "The same quick run CI does: format, lint, types, and the tests; iterate with this"
 run = "just smoke"
+tags = ["proof"]
 
 [tasks.format]
 description = "ruff format, changing nothing"
